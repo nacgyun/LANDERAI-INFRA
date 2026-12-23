@@ -111,3 +111,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "image_uri" {
+  description = "ECR image URI for an image-based Lambda."
+  type        = string
+  default     = null
+}

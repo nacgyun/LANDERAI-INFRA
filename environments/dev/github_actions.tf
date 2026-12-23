@@ -5,7 +5,7 @@ locals {
     module.design_plan_lambda.function_arn,
     module.landing_page_variant_lambda.function_arn,
     module.persist_result_lambda.function_arn,
-    module.revision_worker_lambda.function_arn,
+    "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${var.project_name}-${var.environment}-revision_worker_lambda",
   ]
 }
 
@@ -79,6 +79,24 @@ data "aws_iam_policy_document" "github_actions_lambda_deploy" {
     ]
 
     resources = local.github_actions_lambda_function_arns
+  }
+
+  statement {
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:CompleteLayerUpload",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:InitiateLayerUpload",
+      "ecr:PutImage",
+      "ecr:UploadLayerPart",
+    ]
+    resources = [aws_ecr_repository.revision_worker.arn]
   }
 }
 

@@ -215,9 +215,7 @@ module "revision_worker_lambda" {
   description  = "LANDERAI landing page revision SQS worker Lambda."
   role_arn     = aws_iam_role.lambda_exec["revision_worker_lambda"].arn
 
-  source_file = "${path.root}/../../src/revision_worker_lambda/handler.py"
-  output_path = "${path.root}/build/revision_worker_lambda.zip"
-  handler     = "app.lambdas.revision_worker_handler.lambda_handler"
+  image_uri = "${aws_ecr_repository.revision_worker.repository_url}:bootstrap"
 
   memory_size                    = 1024
   timeout                        = 300
@@ -230,6 +228,7 @@ module "revision_worker_lambda" {
     aws_iam_role_policy_attachment.lambda_landing_page_s3_access,
     aws_iam_role_policy_attachment.lambda_ssm_parameter_access,
     aws_iam_role_policy_attachment.revision_worker_sqs_access,
+    aws_ecr_repository_policy.revision_worker,
   ]
 
   tags = var.tags

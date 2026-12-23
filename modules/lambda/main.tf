@@ -12,6 +12,7 @@ locals {
 }
 
 data "archive_file" "this" {
+  count       = var.image_uri == null ? 1 : 0
   type        = "zip"
   source_file = var.source_file
   source_dir  = var.source_dir
@@ -30,12 +31,14 @@ resource "aws_lambda_function" "this" {
   function_name = local.function_name
   description   = var.description
 
-  filename         = data.archive_file.this.output_path
-  source_code_hash = data.archive_file.this.output_base64sha256
+  package_type     = var.image_uri == null ? "Zip" : "Image"
+  filename         = var.image_uri == null ? data.archive_file.this[0].output_path : null
+  source_code_hash = var.image_uri == null ? data.archive_file.this[0].output_base64sha256 : null
+  image_uri        = var.image_uri
 
   role    = var.role_arn
-  handler = var.handler
-  runtime = var.runtime
+  handler = var.image_uri == null ? var.handler : null
+  runtime = var.image_uri == null ? var.runtime : null
 
   architectures                  = var.architectures
   memory_size                    = var.memory_size
@@ -60,6 +63,7 @@ resource "aws_lambda_function" "this" {
     ignore_changes = [
       filename,
       source_code_hash,
+      image_uri,
     ]
   }
 
